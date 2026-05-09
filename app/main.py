@@ -13,7 +13,7 @@ def main():
     message = client_socket.recv(1024)
     message = message.decode("utf-8")
 
-    client_socket.send("http/1.1 200 okk\r\n\r\n".encode("utf-8"))
+    client_socket.send("HTTP/1.1 200 ok\r\n\r\n".encode("utf-8"))
 
 
 
