@@ -1,7 +1,13 @@
 import socket  # noqa: F401
 
+class Messages:
+    ok_200 = b"HTTP/1.1 200 OK\r\n\r\n"
+
 def send_response(client_socket, message):
     return client_socket.send(message)
+
+def get_request(client_socket):
+    return client_socket.recv(1024)
 
 
 def main():
@@ -13,9 +19,10 @@ def main():
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
     client_socket, client_addr = server_socket.accept() # wait for client
 
-    bytes_sent = send_response(client_socket, 
-                                   "HTTP/1.1 200 OK\r\n\r\n".encode("utf-8"))
-    
+    #msg_request = get_request(client_socket)
+    #print(msg_request)
+
+    bytes_sent = send_response(client_socket, Messages.ok_200)
     print(f"{bytes_sent} bytes of data sent in response")
 
     client_socket.close()
