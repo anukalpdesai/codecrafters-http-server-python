@@ -1,9 +1,8 @@
 import socket  # noqa: F401
 import re
+from constants import HttpResponse
 
-class Messages:
-    ok_200 = b"HTTP/1.1 200 OK\r\n\r\n"
-    not_found_404 = b"HTTP/1.1 404 Not Found\r\n\r\n"
+
 
 def send_response(client_socket, message):
     return client_socket.send(message)
@@ -25,12 +24,10 @@ def main():
     msg_request = msg_request.decode("utf-8")
 
     if (re.search(r"^GET\s+/\s", msg_request) or
-        re.search(r"^GET\s+/index.html", msg_request)):
-        send_response(client_socket, Messages.ok_200)
+        re.search(r"^GET\s+/index\.html\s+", msg_request)):
+        send_response(client_socket, HttpResponse.OK.value)
     else:
-        send_response(client_socket, Messages.not_found_404)
-
-
+        send_response(client_socket, HttpResponse.NOT_FOUND.value)
 
     client_socket.close()
     server_socket.close()
