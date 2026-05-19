@@ -1,7 +1,12 @@
 import socket  # noqa: F401
 import re
-from constants import HttpResponse
+from app.constants import HttpResponse
+from app.http_req_parser import http_req_parser
 
+def parse_msg_request(msg_request):
+
+    for line in msg_request.split():
+        print(line)
 
 
 def send_response(client_socket, message):
@@ -23,12 +28,27 @@ def main():
 
     msg_request = msg_request.decode("utf-8")
 
-    if (re.search(r"^GET\s+/\s", msg_request) or
-        re.search(r"^GET\s+/index\.html\s+", msg_request)):
-        send_response(client_socket, HttpResponse.OK.value)
-    else:
-        send_response(client_socket, HttpResponse.NOT_FOUND.value)
+    req_dict = http_req_parser(msg_request)
+    
+    status_line = "HTTP/1.1 200 OK".encode("utf-8")
 
+    response_body = req_dict["target"].removeprefix("/echo/")
+    body_len = len(response_body)
+    headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+    + str(body_len) + "\r\n\r\n"
+
+    response = status_line + headers.encode("utf-8") + response_body.encode("utf-8")
+    print(response)
+    send_response(client_socket, response)
+
+    
+    #if (re.search(r"^GET\s+/\s", msg_request) or
+    #    re.search(r"^GET\s+/index\.html\s+", msg_request)):
+    #    send_response(client_socket, HttpResponse.OK.value)
+    #else:
+    #    send_response(client_socket, HttpResponse.NOT_FOUND.value)
+    
+    
     client_socket.close()
     server_socket.close()
 
