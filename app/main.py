@@ -16,46 +16,50 @@ def main():
     # TODO: Uncomment the code below to pass the first stage
     #
     server_socket = socket.create_server(("localhost", 4221), reuse_port=True)
-    client_socket, client_addr = server_socket.accept() # wait for client
+    client_socket = None
+    client_addr = None
+    try:
+        while True:
+            try:
 
-    while True:
-        msg_request = client_socket.recv(4096)
-        if not msg_request:
-            break
-        
-        msg_request = msg_request.decode("utf-8")
+                client_socket, client_addr = server_socket.accept() # wait for client  
+                msg_request = client_socket.recv(4096)
+                
+                msg_request = msg_request.decode("utf-8")
 
-        req_dict = http_req_parser(msg_request)
+                req_dict = http_req_parser(msg_request)
 
-        if req_dict["target"] == "/" or req_dict["target"] == "/index.html":
-            client_socket.send(HttpResponse.OK.value)
-            break
-        elif "/echo" not in req_dict["target"]:
-            client_socket.send(HttpResponse.NOT_FOUND.value)
-            break
-        else:
-              
-            status_line = "HTTP/1.1 200 OK".encode("utf-8")
+                if req_dict["target"] == "/" or req_dict["target"] == "/index.html":
+                    client_socket.send(HttpResponse.OK.value)
+                elif "/echo" not in req_dict["target"]:
+                    client_socket.send(HttpResponse.NOT_FOUND.value)
+                else:
+                    status_line = "HTTP/1.1 200 OK".encode("utf-8")
 
-            # sending request-target received in http-request back
-            # as http-response body
-            response_body = req_dict["target"].removeprefix("/echo/")
-            body_len = len(response_body)
-            response_body = response_body.encode("utf-8")
-    
-            headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
-            + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
+                    # sending request-target received in http-request back
+                    # as http-response body
+                    response_body = req_dict["target"].removeprefix("/echo/")
+                    body_len = len(response_body)
+                    response_body = response_body.encode("utf-8")
+            
+                    headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+                    + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
 
-            headers = headers.encode("utf-8")
+                    headers = headers.encode("utf-8")
 
-            response = status_line + headers + response_body
-            print(response)
+                    response = status_line + headers + response_body
+                    print(response)
 
-            client_socket.send(response)
-    
-    
-    client_socket.close()
-    server_socket.close()
+                    client_socket.sendall(response)
+            except Exception as e:
+                    print(f"Exception occurred: {e}")
+            finally:
+                    if client_socket:
+                        client_socket.close()
+    except KeyboardInterrupt:
+         print("Shutting down the server")
+    finally:
+        server_socket.close()
 
 if __name__ == "__main__":
     main()
