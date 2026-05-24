@@ -36,7 +36,7 @@ def http_req_parser(req):
 
     for i in headers:
         key, val = i.split(": ")
-        req_dict[key] = val
+        req_dict[key.lower()] = val
 
     req_dict["body"] = req_body
     return req_dict

@@ -3,12 +3,6 @@ import re
 from app.constants import HttpResponse
 from app.http_req_parser import http_req_parser
 
-def parse_msg_request(msg_request):
-
-    for line in msg_request.split():
-        print(line)
-
-
 def main():
     # You can use print statements as follows for debugging, they'll be visible when running tests.
     print("Logs from your program will appear here!")
@@ -29,28 +23,56 @@ def main():
 
                 req_dict = http_req_parser(msg_request)
 
-                if req_dict["target"] == "/" or req_dict["target"] == "/index.html":
-                    client_socket.send(HttpResponse.OK.value)
-                elif "/echo" not in req_dict["target"]:
-                    client_socket.send(HttpResponse.NOT_FOUND.value)
-                else:
-                    status_line = "HTTP/1.1 200 OK".encode("utf-8")
+                #for key,value in req_dict.items():
+                #     print(f"req_dict[{key}]: {value}")
 
-                    # sending request-target received in http-request back
-                    # as http-response body
-                    response_body = req_dict["target"].removeprefix("/echo/")
-                    body_len = len(response_body)
-                    response_body = response_body.encode("utf-8")
+                #print("***************************************")
+
+                target = req_dict["target"]
+                match(target):
+                    case  "/" | "/index.html": 
+                          client_socket.send(HttpResponse.OK.value)
+                    case "/user-agent":
+                        status_line =  "HTTP/1.1 200 OK".encode("utf-8")
+
+                        response_body = req_dict["user-agent"]
+                        body_len = len(response_body)
+                        response_body = response_body.encode("utf-8")
+
+                        headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+                        + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
+
+                        headers = headers.encode("utf-8")
+
+                        response = status_line + headers + response_body
+
+                        #print(response)
+                        client_socket.sendall(response)
+                    case target if target.startswith("/echo"):
+                        status_line = "HTTP/1.1 200 OK".encode("utf-8")
+
+                        # sending request-target received in http-request back
+                        # as http-response body
+                        response_body = re.match(r"/echo/(\w*)", target)
+                        if response_body is None:
+                             response_body = ""
+                        else:
+                             response_body = response_body[1]
+                        
+                        body_len = len(response_body)
+                        response_body = response_body.encode("utf-8")
             
-                    headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
-                    + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
+                        headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+                        + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
 
-                    headers = headers.encode("utf-8")
+                        headers = headers.encode("utf-8")
 
-                    response = status_line + headers + response_body
-                    print(response)
+                        response = status_line + headers + response_body
+                        #print(response)
 
-                    client_socket.sendall(response)
+                        client_socket.sendall(response)
+                    case _:
+                        client_socket.send(HttpResponse.NOT_FOUND.value)
             except Exception as e:
                     print(f"Exception occurred: {e}")
             finally:
