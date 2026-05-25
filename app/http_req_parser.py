@@ -1,10 +1,8 @@
 
 #req = b"GET /echo/abc HTTP/1.1\r\nHost: localhost:4221\r\nUser-Agent: curl/7.64.1\r\nAccept: */*\r\n\r\nbody"
 
-
 def http_req_parser(req):
-    #global req 
-   
+    #global req    
     #req = req.decode("utf-8")
 
     req_line_header = ""

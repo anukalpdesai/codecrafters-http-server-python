@@ -57,9 +57,6 @@ ROUTES = {
     '/user-agent': user_agent_handler
 }
 
-
-
-
 def request_handler(req_dict, client_socket):
     if req_dict["target"] in ROUTES:
         target = req_dict["target"]
