@@ -8,7 +8,7 @@ def root_handler(req_dict, client_socket):
     client_socket.send(HttpResponse.OK.value)
 
 def echo_handler(req_dict, client_socket):
-    status_line = HttpResponse.OK.value
+    status_line = b"HTTP/1.1 200 OK\r\n"
 
     # sending request-target received in http-request back
     # as http-response body
@@ -21,31 +21,31 @@ def echo_handler(req_dict, client_socket):
     body_len = len(response_body)
     response_body = response_body.encode("utf-8")
 
-    headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+    headers = "Content-Type: text/plain\r\nContent-Length: " \
     + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
 
     headers = headers.encode("utf-8")
 
     response = status_line + headers + response_body
-    #print(response)
+    print(response)
 
     client_socket.sendall(response)
 
 def user_agent_handler(req_dict, client_socket):
-    status_line =  HttpResponse.OK.value
+    status_line = b"HTTP/1.1 200 OK\r\n"
 
     response_body = req_dict["user-agent"]
     body_len = len(response_body)
     response_body = response_body.encode("utf-8")
 
-    headers = "\r\nContent-Type: text/plain\r\nContent-Length: " \
+    headers = "Content-Type: text/plain\r\nContent-Length: " \
     + str(body_len) + "\r\nConnection: close" + "\r\n\r\n"
 
     headers = headers.encode("utf-8")
 
     response = status_line + headers + response_body
 
-    #print(response)
+    print(response)
     client_socket.sendall(response)
 
 
