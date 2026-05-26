@@ -37,7 +37,7 @@ def user_agent_handler(req_dict, client_socket):
     headers = (
         f"Content-Type: text/plain\r\n",
         f"Content-Length: {str(body_len)}\r\n",
-        f"Connection: close\r\n\r\n"
+        f"Connection: close\r\n\r\n",
     )
 
     headers = "".join(headers).encode("utf-8")
