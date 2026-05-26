@@ -15,6 +15,7 @@ def main():
                 msg_request = client_socket.recv(4096)
                 msg_request = msg_request.decode("utf-8")
                 req_dict = http_req_parser(msg_request)
+                print(req_dict)
                 request_handler(req_dict, client_socket)
             except Exception as e:
                     print(f"Exception occurred: {e}")
