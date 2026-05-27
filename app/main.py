@@ -1,6 +1,6 @@
 import socket  # noqa: F401
 from app.http_req_parser import http_req_parser
-from app.request_handler import request_handler
+from app.http_req_handler import http_req_handler
 
 def main():
     print("Logs from your program will appear here!")
@@ -16,7 +16,7 @@ def main():
                 msg_request = msg_request.decode("utf-8")
                 req_dict = http_req_parser(msg_request)
                 print(req_dict)
-                request_handler(req_dict, client_socket)
+                http_req_handler(req_dict, client_socket)
             except Exception as e:
                     print(f"Exception occurred: {e}")
             finally:
