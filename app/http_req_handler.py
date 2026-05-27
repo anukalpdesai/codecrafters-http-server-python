@@ -2,10 +2,12 @@ import re
 from app.constants import HttpResponse
 
 def not_found_handler(req_dict, client_socket):
-     client_socket.sendall(HttpResponse.NOT_FOUND_ONLY.value)
+    print(HttpResponse.NOT_FOUND_ONLY.value)
+    client_socket.sendall(HttpResponse.NOT_FOUND_ONLY.value)
 
 def root_handler(req_dict, client_socket):
-    client_socket.send(HttpResponse.OK_ONLY.value)
+    print(HttpResponse.OK_ONLY.value)
+    client_socket.sendall(HttpResponse.OK_ONLY.value)
 
 def echo_handler(req_dict, client_socket):
     status_line = HttpResponse.OK.value
